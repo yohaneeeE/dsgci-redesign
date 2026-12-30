@@ -10,23 +10,23 @@ const DSGCI_KEYS = {
 const DEFAULT_PROJECTS = [
   {
     id: "p1",
-    title: "PNR Pre-Casting & Railroad Sleepers",
-    category: "Pre-Cast Concrete",
-    details: "Pre-casting plant operations producing concrete railroad sleepers and AASHTO-I girders for major rail and transport infrastructure across Luzon.",
-    image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80"
+    title: "Northgate Cyberzone / Column",
+    category: "Buildings",
+    details: "Client: SAEI-EEI Corp. · Location: Alabang, Muntinlupa City.",
+    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80"
   },
   {
     id: "p2",
-    title: "Manila Water Deep Well & Pipeline Works",
-    category: "Water Infrastructure",
-    details: "Assessment, rehabilitation of abandoned deep wells, sewer lines, pipeline installations, and accredited pile driving works.",
-    image: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=900&q=80"
+    title: "Manson Drug Guimba Branch",
+    category: "Buildings",
+    details: "Client: Manson Drug Corp. · Location: Guimba, Nueva Ecija.",
+    image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80"
   },
   {
     id: "p3",
-    title: "Roads, Bridges & Precast Plants",
-    category: "Civil Engineering",
-    details: "Heavy civil construction and regional pre-casting operations serving Caloocan, Naga City, Pagbilao, Antipolo City, and Baliuag, Bulacan.",
+    title: "Evangelical College",
+    category: "Buildings",
+    details: "Client: Hilario Escudero · Location: San Roque, Antipolo City.",
     image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=900&q=80"
   }
 ];

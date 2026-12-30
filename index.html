@@ -89,8 +89,9 @@
     <div class="container">
       <div class="sec-head">
         <h2>Featured Projects</h2>
-        <p>Agri-Industrial Building · Bridges · Buildings · Communication Tower · Deep Well · Foundation Works · MRT Stations · Railways · Residential</p>
+        <p>Browse by project category—updated directly from the DSGCI Admin Panel.</p>
       </div>
+      <div class="filter-bar" id="projFilters"></div>
       <div class="grid-3" id="projectsGrid"></div>
     </div>
   </section>
@@ -150,16 +151,47 @@
     document.getElementById("heroProjects").textContent = projects.length;
     document.getElementById("heroReviews").textContent = testimonials.length;
 
-    document.getElementById("projectsGrid").innerHTML = projects.map(p => `
-      <div class="card">
-        <img src="${p.image || ""}" alt="${p.title}" />
-        <div class="card-body">
-          <span class="tag">${p.category || "Project"}</span>
-          <h3>${p.title}</h3>
-          <p>${p.details}</p>
-        </div>
-      </div>
-    `).join("");
+    const PROJECT_CATEGORIES = [
+      "All",
+      "Agri-Industrial Building",
+      "Bridges",
+      "Buildings",
+      "Communication Tower",
+      "Deep Well",
+      "Foundation Works",
+      "MRT Stations",
+      "Railways",
+      "Residential"
+    ];
+    let activeCat = "All";
+
+    function renderFilters() {
+      document.getElementById("projFilters").innerHTML = PROJECT_CATEGORIES.map(cat => `
+        <button class="filter-btn ${cat === activeCat ? "active" : ""}" onclick="setCat('${cat}')">${cat}</button>
+      `).join("");
+    }
+
+    function renderProjects() {
+      const list = activeCat === "All"
+        ? projects
+        : projects.filter(p => (p.category || "").toLowerCase() === activeCat.toLowerCase());
+      document.getElementById("projectsGrid").innerHTML = list.length
+        ? list.map(p => `
+            <div class="card">
+              <img src="${p.image || ""}" alt="${p.title}" />
+              <div class="card-body">
+                <span class="tag">${p.category || "Project"}</span>
+                <h3>${p.title}</h3>
+                <p>${p.details}</p>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="grid-column:1/-1;text-align:center;color:var(--muted);">No projects added under <strong>${activeCat}</strong> yet—add one anytime in <a href="admin.html" style="color:var(--primary);text-decoration:underline;">Admin</a>.</p>`;
+    }
+
+    window.setCat = (cat) => { activeCat = cat; renderFilters(); renderProjects(); };
+    renderFilters();
+    renderProjects();
 
     document.getElementById("testimonialsGrid").innerHTML = testimonials.map(t => `
       <div class="card">

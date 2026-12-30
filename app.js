@@ -10,24 +10,24 @@ const DSGCI_KEYS = {
 const DEFAULT_PROJECTS = [
   {
     id: "p1",
-    title: "Corporate Operations Portal",
-    category: "Web Platform",
-    details: "Streamlined internal reporting, document workflows, and project tracking for teams.",
-    image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80"
+    title: "PNR Pre-Casting & Railroad Sleepers",
+    category: "Pre-Cast Concrete",
+    details: "Pre-casting plant operations producing concrete railroad sleepers and AASHTO-I girders for major rail and transport infrastructure across Luzon.",
+    image: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80"
   },
   {
     id: "p2",
-    title: "Infrastructure Modernization",
-    category: "Engineering",
-    details: "Upgraded core systems for faster turnaround, higher reliability, and lower running cost.",
-    image: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=900&q=80"
+    title: "Manila Water Deep Well & Pipeline Works",
+    category: "Water Infrastructure",
+    details: "Assessment, rehabilitation of abandoned deep wells, sewer lines, pipeline installations, and accredited pile driving works.",
+    image: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=900&q=80"
   },
   {
     id: "p3",
-    title: "Client Services Hub",
-    category: "Support",
-    details: "Centralized client updates, project milestones, and review collection in one place.",
-    image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80"
+    title: "Roads, Bridges & Precast Plants",
+    category: "Civil Engineering",
+    details: "Heavy civil construction and regional pre-casting operations serving Caloocan, Naga City, Pagbilao, Antipolo City, and Baliuag, Bulacan.",
+    image: "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=900&q=80"
   }
 ];
 

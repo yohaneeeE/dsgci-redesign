@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSGCI — Admin &amp; Analytics Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" class="brand">DSG<span>CI</span> <span style="font-size:0.85rem;color:var(--muted);font-weight:500;">Admin</span></a>
+      <nav>
+        <ul>
+          <li><a href="index.html">← View Live Site</a></li>
+          <li><button id="logoutBtn" class="btn btn-outline hidden">Log Out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section id="loginView">
+    <div class="container">
+      <div class="form-card" style="max-width:420px;">
+        <h2 style="color:var(--navy);margin-bottom:6px;">Admin Sign In</h2>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:18px;">
+          Demo mode uses local browser login. Connect Supabase Free Tier before going live for real security.
+        </p>
+        <form id="loginForm">
+          <div class="field"><label for="aUser">Email / Username</label><input id="aUser" value="admin@dsgci.com" required /></div>
+          <div class="field"><label for="aPass">Passcode (local demo)</label><input id="aPass" type="password" placeholder="Enter any passcode to preview" required /></div>
+          <button type="submit" class="btn" style="width:100%;">Open Dashboard</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="dashView" class="hidden">
+    <div class="container">
+      <h2 style="color:var(--navy);margin-bottom:16px;">Analytics Dashboard</h2>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="num" id="kVisits">0</div><div class="lbl">Site Visits</div></div>
+        <div class="kpi"><div class="num" id="kReviews">0</div><div class="lbl">Total Reviews</div></div>
+        <div class="kpi"><div class="num" id="kProjects">0</div><div class="lbl">Active Projects</div></div>
+        <div class="kpi"><div class="num" id="kMsgs">0</div><div class="lbl">Contact Messages</div></div>
+      </div>
+
+      <div class="grid-2" style="align-items:start;">
+        <!-- Add Project -->
+        <div class="card">
+          <div class="card-body">
+            <h3>Add Project</h3>
+            <form id="projForm">
+              <div class="field"><label>Project Title</label><input id="pTitle" required placeholder="e.g. Solar Office Retrofit" /></div>
+              <div class="field"><label>Category</label><input id="pCat" placeholder="Engineering / Web / Support" /></div>
+              <div class="field"><label>Details</label><textarea id="pDetails" required placeholder="Short summary of the project..."></textarea></div>
+              <div class="field"><label>Image URL (optional)</label><input id="pImgUrl" placeholder="https://..." /></div>
+              <div class="field"><label>Or Upload Picture</label><input id="pImgFile" type="file" accept="image/*" /></div>
+              <button type="submit" class="btn">Save Project</button>
+            </form>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+            <div class="admin-list" id="projList"></div>
+          </div>
+        </div>
+
+        <!-- Add Testimonial -->
+        <div class="card">
+          <div class="card-body">
+            <h3>Add Testimonial</h3>
+            <form id="testForm">
+              <div class="field"><label>Client Name</label><input id="tName" required placeholder="e.g. Alex Cruz" /></div>
+              <div class="field"><label>Role / Company</label><input id="tRole" placeholder="Operations Lead" /></div>
+              <div class="field">
+                <label>Rating</label>
+                <select id="tRating">
+                  <option value="5">5 Stars</option>
+                  <option value="4">4 Stars</option>
+                  <option value="3">3 Stars</option>
+                </select>
+              </div>
+              <div class="field"><label>Review Quote</label><textarea id="tQuote" required placeholder="What did they say?"></textarea></div>
+              <button type="submit" class="btn">Save Testimonial</button>
+            </form>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+            <div class="admin-list" id="testList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-body">
+          <h3>Contact Form Inbox</h3>
+          <div class="admin-list" id="msgList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+  <script>
+    const loginView = document.getElementById("loginView");
+    const dashView = document.getElementById("dashView");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function showDash(on) {
+      loginView.classList.toggle("hidden", on);
+      dashView.classList.toggle("hidden", !on);
+      logoutBtn.classList.toggle("hidden", !on);
+      if (on) renderDash();
+    }
+
+    function renderDash() {
+      const projects = getProjects();
+      const testimonials = getTestimonials();
+      const messages = getMessages();
+
+      document.getElementById("kVisits").textContent = getVisits();
+      document.getElementById("kReviews").textContent = testimonials.length;
+      document.getElementById("kProjects").textContent = projects.length;
+      document.getElementById("kMsgs").textContent = messages.length;
+
+      document.getElementById("projList").innerHTML = projects.map(p => `
+        <div class="admin-item">
+          <div><strong>${p.title}</strong><div class="role">${p.category || "Project"}</div></div>
+          <button class="btn btn-danger" onclick="delProj('${p.id}')">Remove</button>
+        </div>
+      `).join("");
+
+      document.getElementById("testList").innerHTML = testimonials.map(t => `
+        <div class="admin-item">
+          <div><strong>${t.name}</strong> (${t.rating || 5}★)<div class="role">${t.quote.slice(0, 60)}...</div></div>
+          <button class="btn btn-danger" onclick="delTest('${t.id}')">Remove</button>
+        </div>
+      `).join("");
+
+      document.getElementById("msgList").innerHTML = messages.length
+        ? messages.map(m => `
+            <div class="admin-item">
+              <div><strong>${m.name}</strong> (${m.email}) · ${m.date}<div class="role">${m.message}</div></div>
+            </div>
+          `).join("")
+        : '<div class="role">No contact messages yet.</div>';
+    }
+
+    window.delProj = (id) => { setProjects(getProjects().filter(p => p.id !== id)); renderDash(); };
+    window.delTest = (id) => { setTestimonials(getTestimonials().filter(t => t.id !== id)); renderDash(); };
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      localStorage.setItem(DSGCI_KEYS.adminAuth, "1");
+      showDash(true);
+    });
+    logoutBtn.onclick = () => { localStorage.removeItem(DSGCI_KEYS.adminAuth); showDash(false); };
+
+    document.getElementById("projForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const file = document.getElementById("pImgFile").files[0];
+      const url = document.getElementById("pImgUrl").value.trim();
+      const saveProj = (img) => {
+        const list = getProjects();
+        list.unshift({
+          id: "p" + Date.now(),
+          title: document.getElementById("pTitle").value.trim(),
+          category: document.getElementById("pCat").value.trim() || "Project",
+          details: document.getElementById("pDetails").value.trim(),
+          image: img || "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80"
+        });
+        setProjects(list);
+        e.target.reset();
+        renderDash();
+      };
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => saveProj(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        saveProj(url);
+      }
+    });
+
+    document.getElementById("testForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const list = getTestimonials();
+      list.unshift({
+        id: "t" + Date.now(),
+        name: document.getElementById("tName").value.trim(),
+        role: document.getElementById("tRole").value.trim() || "Client",
+        rating: Number(document.getElementById("tRating").value),
+        quote: document.getElementById("tQuote").value.trim()
+      });
+      setTestimonials(list);
+      e.target.reset();
+      renderDash();
+    });
+
+    showDash(localStorage.getItem(DSGCI_KEYS.adminAuth) === "1");
+  </script>
+</body>
+</html>

@@ -89,6 +89,26 @@
 
       <div class="card" style="margin-top:20px;">
         <div class="card-body">
+          <h3>Owner Photo Editor (Crop &amp; Position)</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:8px;">
+            <canvas id="cropCanvas" width="220" height="220" style="border-radius:50%;border:3px solid var(--primary);background:#e2e8f0;flex-shrink:0;"></canvas>
+            <div style="flex:1;min-width:240px;">
+              <div class="field"><label>Upload New Owner Photo</label><input id="ownerFile" type="file" accept="image/*" /></div>
+              <div class="field"><label>Zoom (<span id="zVal">1.0</span>x)</label><input id="cropZoom" type="range" min="1" max="2.5" step="0.05" value="1" /></div>
+              <div class="field"><label>Move Left / Right</label><input id="cropX" type="range" min="-120" max="120" step="1" value="0" /></div>
+              <div class="field"><label>Move Up / Down</label><input id="cropY" type="range" min="-120" max="120" step="1" value="0" /></div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn" id="saveOwnerBtn">Save Owner Photo</button>
+                <button type="button" class="btn btn-outline" id="resetOwnerBtn">Reset Default</button>
+              </div>
+              <div id="ownerStatus"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-body">
           <h3>Contact Form Inbox</h3>
           <div class="admin-list" id="msgList"></div>
         </div>
@@ -194,6 +214,63 @@
     });
 
     showDash(localStorage.getItem(DSGCI_KEYS.adminAuth) === "1");
+
+    // Owner Photo Cropper
+    const cropCanvas = document.getElementById("cropCanvas");
+    const cctx = cropCanvas.getContext("2d");
+    const cropZoom = document.getElementById("cropZoom");
+    const cropX = document.getElementById("cropX");
+    const cropY = document.getElementById("cropY");
+    const zVal = document.getElementById("zVal");
+    let cropImg = new Image();
+    cropImg.crossOrigin = "anonymous";
+    cropImg.onload = () => drawCrop();
+    cropImg.src = getOwnerPhoto();
+
+    function drawCrop() {
+      const size = cropCanvas.width;
+      const z = Number(cropZoom.value);
+      const ox = Number(cropX.value);
+      const oy = Number(cropY.value);
+      zVal.textContent = z.toFixed(2);
+      cctx.clearRect(0, 0, size, size);
+      if (!cropImg.naturalWidth) return;
+      const scale = Math.max(size / cropImg.naturalWidth, size / cropImg.naturalHeight) * z;
+      const dw = cropImg.naturalWidth * scale;
+      const dh = cropImg.naturalHeight * scale;
+      const dx = (size - dw) / 2 + ox;
+      const dy = (size - dh) / 2 + oy;
+      cctx.drawImage(cropImg, dx, dy, dw, dh);
+    }
+
+    [cropZoom, cropX, cropY].forEach(el => el.addEventListener("input", drawCrop));
+
+    document.getElementById("ownerFile").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        cropZoom.value = 1; cropX.value = 0; cropY.value = 0;
+        cropImg = new Image();
+        cropImg.onload = () => drawCrop();
+        cropImg.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById("saveOwnerBtn").onclick = () => {
+      setOwnerPhoto(cropCanvas.toDataURL("image/jpeg", 0.92));
+      document.getElementById("ownerStatus").innerHTML = '<div class="msg-ok">✓ Saved! Open the live site to see the updated owner photo.</div>';
+    };
+
+    document.getElementById("resetOwnerBtn").onclick = () => {
+      setOwnerPhoto(null);
+      cropZoom.value = 1; cropX.value = 0; cropY.value = 0;
+      cropImg = new Image();
+      cropImg.onload = () => drawCrop();
+      cropImg.src = getOwnerPhoto();
+      document.getElementById("ownerStatus").innerHTML = '<div class="msg-ok">✓ Reset to default studio portrait.</div>';
+    };
   </script>
 </body>
 </html>

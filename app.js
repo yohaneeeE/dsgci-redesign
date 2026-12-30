@@ -4,6 +4,7 @@ const DSGCI_KEYS = {
   testimonials: "dsgci_testimonials_v1",
   visits: "dsgci_visits_v1",
   messages: "dsgci_messages_v1",
+  ownerPhoto: "dsgci_owner_photo_v1",
   adminAuth: "dsgci_admin_logged_in"
 };
 
@@ -81,4 +82,12 @@ function recordVisit() {
   const next = getVisits() + 1;
   localStorage.setItem(DSGCI_KEYS.visits, String(next));
   return next;
+}
+
+function getOwnerPhoto() {
+  return localStorage.getItem(DSGCI_KEYS.ownerPhoto) || "owner.jpg?v=2";
+}
+function setOwnerPhoto(dataUrl) {
+  if (dataUrl) localStorage.setItem(DSGCI_KEYS.ownerPhoto, dataUrl);
+  else localStorage.removeItem(DSGCI_KEYS.ownerPhoto);
 }
